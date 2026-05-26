@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/piaofutong/odas-sdk/odas"
+	"github.com/piaofutong/odas-sdk/odas/auth"
 	"github.com/piaofutong/odas-sdk/odas/common"
 	types "github.com/piaofutong/odas-sdk/odas/common"
 	touristV5 "github.com/piaofutong/odas-sdk/odas/tourist"
@@ -21,10 +22,13 @@ import (
 
 // 测试配置变量
 var (
-	accessId   = "abcdefg"
-	accessKey  = "abcdefg"
-	token      = "558c0eba2e29b81091c159e7cbf931f6c22cc8db"
-	startTime  = time.Now().AddDate(-1, 0, 0)
+	// accessId   = "abcdefg"
+	// accessKey  = "abcdefg"
+	// token      = "558c0eba2e29b81091c159e7cbf931f6c22cc8db"
+	accessId   = "srBrvFmatdEdUfzp"
+	accessKey  = "iZcaaRcqKivPYdZaMbhnLCqvukcddHDg"
+	token      = ""
+	startTime  = time.Now().AddDate(0, -1, 0)
 	endTime    = time.Now()
 	sid        = []int64{3385}
 	lid        = []int64{116157, 116155}
@@ -47,9 +51,12 @@ var (
 func TestMain(m *testing.M) {
 	var err error
 	// 设置本地模式，用于测试
-	odas.SetLocalMode()
+	// odas.SetLocalMode()
 	idssConn, err = idsssdk.NewClient(
 		context.Background(),
+		// "odas.12301.cc",
+		// accessId,
+		// accessKey,
 		"127.0.0.1:50052",
 		"rklXMeLpnwK2fz1B",
 		"Oyr4nbXc67TYFZ8VISLfHsK9JCjgRiDM",
@@ -65,6 +72,19 @@ func TestMain(m *testing.M) {
 	portraitConn = tourist.NewPortraitServiceClient(idssConn)
 	preBookingConn = tourist.NewPreBookingServiceClient(idssConn)
 	temporaryBookingConn = tourist.NewTemporaryBookingServiceClient(idssConn)
+
+	// getToken 获取有效的 token
+	iam := odas.NewIAM(accessId, accessKey)
+
+	// 获取新 token
+	req := auth.NewTokenRequest(accessId, accessKey)
+	var resp auth.TokenResponse
+	if err := iam.Do(req, &resp); err != nil {
+		fmt.Printf("GetToken err: %v", err)
+		os.Exit(-1)
+	}
+
+	token = resp.AccessToken
 
 	os.Exit(m.Run())
 }
@@ -212,7 +232,7 @@ func TestMain(m *testing.M) {
 // TestPreBookingSummary 测试预约汇总接口
 func TestPreBookingSummary(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.PreBookingServiceSummaryReq{
+	req := &touristV5.PreBookingSummaryReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -234,7 +254,7 @@ func TestPreBookingSummary(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.PreBookingServiceSummaryResp
+	var apiResp touristV5.PreBookingSummaryResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -259,7 +279,7 @@ func TestPreBookingSummary(t *testing.T) {
 // TestSexSummaryByAge 测试年龄性别汇总接口
 func TestSexSummaryByAge(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.SexSummaryByAgeReq{
+	req := &touristV5.PortraitSexSummaryByAgeReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -284,7 +304,7 @@ func TestSexSummaryByAge(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.SexSummaryByAgeResp
+	var apiResp touristV5.PortraitSexSummaryByAgeResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -309,7 +329,7 @@ func TestSexSummaryByAge(t *testing.T) {
 // TestSummaryByType 测试按类型统计接口
 func TestSummaryByType(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.SummaryByTypeReq{
+	req := &touristV5.PreBookingSummaryByTypeReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -333,7 +353,7 @@ func TestSummaryByType(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.SummaryByTypeResp
+	var apiResp touristV5.PreBookingSummaryByTypeResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -358,7 +378,7 @@ func TestSummaryByType(t *testing.T) {
 // TestTicketSummaryByPayChannel 测试按支付渠道统计门票分布接口
 func TestTicketSummaryByPayChannel(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.TicketSummaryByPayChannelReq{
+	req := &touristV5.PortraitTicketSummaryByPayChannelReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -382,7 +402,7 @@ func TestTicketSummaryByPayChannel(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.TicketSummaryByPayChannelResp
+	var apiResp touristV5.PortraitTicketSummaryByPayChannelResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -511,7 +531,7 @@ func TestTicketSummaryByPayChannel(t *testing.T) {
 // TestTouristSummaryByCity 测试按城市统计游客分布接口
 func TestTouristSummaryByCity(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.TouristSummaryByCityReq{
+	req := &touristV5.PortraitTouristSummaryByCityReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -541,7 +561,7 @@ func TestTouristSummaryByCity(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.TouristSummaryByCityResp
+	var apiResp touristV5.PortraitTouristSummaryByCityResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -566,7 +586,7 @@ func TestTouristSummaryByCity(t *testing.T) {
 // TestTouristSummaryByDistrict 测试按区县统计游客分布接口
 func TestTouristSummaryByDistrict(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.TouristSummaryByDistrictReq{
+	req := &touristV5.PortraitTouristSummaryByDistrictReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -598,7 +618,7 @@ func TestTouristSummaryByDistrict(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.TouristSummaryByDistrictResp
+	var apiResp touristV5.PortraitTouristSummaryByDistrictResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -623,7 +643,7 @@ func TestTouristSummaryByDistrict(t *testing.T) {
 // TestTouristSummaryByPeer 测试按同行人数统计游客分布接口
 func TestTouristSummaryByPeer(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.TouristSummaryByPeerReq{
+	req := &touristV5.PortraitTouristSummaryByPeerReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -649,7 +669,7 @@ func TestTouristSummaryByPeer(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.TouristSummaryByPeerResp
+	var apiResp touristV5.PortraitTouristSummaryByPeerResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
@@ -674,7 +694,7 @@ func TestTouristSummaryByPeer(t *testing.T) {
 // TestTouristSummaryByProvince 测试按省份统计游客分布接口
 func TestTouristSummaryByProvince(t *testing.T) {
 	iam := odas.NewIAM(accessId, accessKey)
-	req := &touristV5.TouristSummaryByProvinceReq{
+	req := &touristV5.PortraitTouristSummaryByProvinceReq{
 		Request: &common.PassedTimeSpanRequest{
 			Start: startTime,
 			End:   endTime,
@@ -701,7 +721,7 @@ func TestTouristSummaryByProvince(t *testing.T) {
 	}
 
 	// API 调用
-	var apiResp touristV5.TouristSummaryByProvinceResp
+	var apiResp touristV5.PortraitTouristSummaryByProvinceResp
 	err := iam.Do(req, &apiResp, odas.WithToken(token))
 	if err != nil {
 		t.Fatal(err)
