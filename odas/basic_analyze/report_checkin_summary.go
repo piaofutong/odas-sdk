@@ -18,6 +18,7 @@ type ReportCheckinSummaryReq struct {
 	ExcludeLid []int64                      `json:"excludeLid" cel:"odas.notexport"` // 排除的产品ID列表
 	Tid        []int64                      `json:"tid"`                             // 票种ID列表
 	ExcludeTid []int64                      `json:"excludeTid" cel:"odas.notexport"` // 排除的票种ID列表
+	FirstEntry []int64                      `json:"firstEntry"`                      // 首次入园标识: 0-非首次 1-首次
 }
 
 // Api 返回API路径
@@ -50,6 +51,11 @@ func (r *ReportCheckinSummaryReq) Api() string {
 	if len(r.ExcludeTid) > 0 {
 		for _, id := range r.ExcludeTid {
 			params.Add("excludeTid", strconv.FormatInt(id, 10))
+		}
+	}
+	if len(r.FirstEntry) > 0 {
+		for _, id := range r.FirstEntry {
+			params.Add("firstEntry", strconv.FormatInt(id, 10))
 		}
 	}
 	return fmt.Sprintf("/v5/basic_analyze/report/g-date/checkin-summary?%s", params.Encode())

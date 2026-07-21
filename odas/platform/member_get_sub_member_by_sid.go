@@ -12,14 +12,16 @@ import (
 
 // MemberGetSubMemberBySidReq
 type MemberGetSubMemberBySidReq struct {
-	Sid int64 `json:"sid"`
+	Sid []int64 `json:"sid"`
 }
 
 // Api 返回API路径
 func (r *MemberGetSubMemberBySidReq) Api() string {
 	params := url.Values{}
-	if r.Sid > 0 {
-		params.Add("sid", strconv.FormatInt(r.Sid, 10))
+	if len(r.Sid) > 0 {
+		for _, id := range r.Sid {
+			params.Add("sid", strconv.FormatInt(id, 10))
+		}
 	}
 	return fmt.Sprintf("/v5/platform/member/getSubMemberBySid?%s", params.Encode())
 

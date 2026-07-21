@@ -27,6 +27,7 @@ func WithToken(token string) Option {
 type IAM struct {
 	AccessId  string
 	AccessKey string
+	baseURL   string // 实例级别 baseURL，为空时使用包级全局变量
 
 	mutex   sync.Mutex
 	Builder IBuilder
@@ -43,7 +44,11 @@ func (o *IAM) Do(req IRequest, v any, opts ...Option) error {
 	if o.Builder == nil {
 		o.mutex.Lock()
 		if o.Builder == nil {
-			o.Builder = NewBuilder(o.AccessKey)
+			if o.baseURL != "" {
+				o.Builder = NewBuilderWithBaseURL(o.AccessKey, o.baseURL)
+			} else {
+				o.Builder = NewBuilder(o.AccessKey)
+			}
 		}
 		o.mutex.Unlock()
 	}
@@ -61,13 +66,31 @@ func (o *IAM) Do(req IRequest, v any, opts ...Option) error {
 	return o.Client.Do(request, v)
 }
 
-func NewIAM(accessId, accessKey string) *IAM {
-	return &IAM{
+// IAMOption IAM 实例配置选项
+type IAMOption func(*IAM)
+
+// WithIAMBaseURL 设置实例级别的 baseURL，优先于全局 baseURL
+func WithIAMBaseURL(url string) IAMOption {
+	return func(iam *IAM) {
+		iam.baseURL = url
+	}
+}
+
+func NewIAM(accessId, accessKey string, opts ...IAMOption) *IAM {
+	iam := &IAM{
 		AccessId:  accessId,
 		AccessKey: accessKey,
-		Builder:   NewBuilder(accessKey),
 		Client:    NewClient(),
 	}
+	for _, opt := range opts {
+		opt(iam)
+	}
+	if iam.baseURL != "" {
+		iam.Builder = NewBuilderWithBaseURL(accessKey, iam.baseURL)
+	} else {
+		iam.Builder = NewBuilder(accessKey)
+	}
+	return iam
 }
 
 type IClient interface {

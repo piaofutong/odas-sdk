@@ -84,4 +84,6 @@ type SummaryByTicketAndChannelList struct {
 	ChannelName     string  `json:"channelName"`     // 渠道名称
 	TicketCount     int64   `json:"ticketCount"`     // 票数
 	TicketCountRate float64 `json:"ticketCountRate"` // 票数占比
+	Amount          int64   `json:"amount"`          // 金额（单位：分）
+	AmountRate      float64 `json:"amountRate"`      // 金额占比
 }

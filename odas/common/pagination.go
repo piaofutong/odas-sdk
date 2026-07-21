@@ -16,10 +16,10 @@ type Pagination struct {
 func (p Pagination) Params(prefix string) url.Values {
 	params := url.Values{}
 	if p.Page > 0 {
-		params.Add("page", strconv.FormatInt(p.Page, 10))
+		params.Add(prefix+"page", strconv.FormatInt(p.Page, 10))
 	}
 	if p.PageSize > 0 {
-		params.Add("pageSize", strconv.FormatInt(p.PageSize, 10))
+		params.Add(prefix+"pageSize", strconv.FormatInt(p.PageSize, 10))
 	}
 	return params
 }
@@ -33,10 +33,10 @@ type Page struct {
 func (p Page) Params(prefix string) url.Values {
 	params := url.Values{}
 	if p.Page > 0 {
-		params.Add("page", strconv.FormatInt(p.Page, 10))
+		params.Add(prefix+"page", strconv.FormatInt(p.Page, 10))
 	}
 	if p.PageSize > 0 {
-		params.Add("pageSize", strconv.FormatInt(p.PageSize, 10))
+		params.Add(prefix+"pageSize", strconv.FormatInt(p.PageSize, 10))
 	}
 	return params
 }
