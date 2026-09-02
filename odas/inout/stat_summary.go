@@ -14,10 +14,10 @@ import (
 
 // StatSummaryReq 按时间维度查询出入园数据请求参数
 type StatSummaryReq struct {
-	Request      *types.PassedTimeSpanRequest `json:"request"`                 // 时间范围请求参数
-	Gid          []int64                      `json:"gid" validate:"required"` // 出入园统计组ID列表
-	NoAmend      bool                         `json:"noAmend"`                 // 是否返回优化客流修订后的数据：true-返回原始数据，false-返回修订后数据
-	InDataSource int64                        `json:"inDataSource"`            // 入园数据源：0或不填-scenic_inout出入园表，1-r_report检票数据表
+	Request         *types.PassedTimeSpanRequest `json:"request"`                 // 时间范围请求参数
+	Gid             []int64                      `json:"gid" validate:"required"` // 出入园统计组ID列表
+	NoAmend         bool                         `json:"noAmend"`                 // 是否返回优化客流修订后的数据：true-返回原始数据，false-返回修订后数据
+	ReplaceBySource int64                        `json:"replaceBySource"`         // 入园数据源：0或不填-scenic_inout出入园表，1-r_report检票数据表
 }
 
 // Api 返回API路径
@@ -40,8 +40,8 @@ func (r *StatSummaryReq) Api() string {
 	if r.NoAmend {
 		params.Add("noAmend", "true")
 	}
-	if r.InDataSource > 0 {
-		params.Add("inDataSource", strconv.FormatInt(r.InDataSource, 10))
+	if r.ReplaceBySource > 0 {
+		params.Add("replaceBySource", strconv.FormatInt(r.ReplaceBySource, 10))
 	}
 	return fmt.Sprintf("/v5/inout/stat/g-hour/summary?%s", params.Encode())
 
