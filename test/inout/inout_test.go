@@ -159,6 +159,55 @@ func TestTodaySummaryWithNoAmend(t *testing.T) {
 	})
 }
 
+// ====== 补充测试：InDataSource 入园数据源切换场景 ======
+
+// TestSummaryWithInDataSource 测试按时间维度统计 - InDataSource=1（入园数据切换为r_report检票数据表）
+func TestSummaryWithInDataSource(t *testing.T) {
+	dualIAM.RunDualCompareWithTimeSpans(t, "Summary/InDataSource", config.TimeRangeScenariosLimited(),
+		func(ts config.TimeSpanScenario) (odas.IRequest, func() interface{}) {
+			req := &inoutV5.StatSummaryReq{
+				Request: &common.PassedTimeSpanRequest{
+					Start: ts.Start,
+					End:   ts.End,
+					Sid:   cfg.Sid,
+				},
+				Gid:          cfg.Gid,
+				InDataSource: 1,
+			}
+			return req, func() interface{} { return &inoutV5.StatSummaryResp{} }
+		})
+}
+
+// TestSummaryByDateWithInDataSource 测试按日期维度统计 - InDataSource=1（入园数据切换为r_report检票数据表）
+func TestSummaryByDateWithInDataSource(t *testing.T) {
+	dualIAM.RunDualCompareWithTimeSpans(t, "SummaryByDate/InDataSource", config.TimeRangeScenariosLimited(),
+		func(ts config.TimeSpanScenario) (odas.IRequest, func() interface{}) {
+			req := &inoutV5.StatSummaryByDateReq{
+				Request: &common.PassedTimeSpanRequest{
+					Start: ts.Start,
+					End:   ts.End,
+					Sid:   cfg.Sid,
+				},
+				Gid:          cfg.Gid,
+				InDataSource: 1,
+			}
+			return req, func() interface{} { return &inoutV5.StatSummaryByDateResp{} }
+		})
+}
+
+// TestTodaySummaryWithInDataSource 测试今日出入园汇总 - InDataSource=1（入园数据切换为r_report检票数据表）
+func TestTodaySummaryWithInDataSource(t *testing.T) {
+	dualIAM.RunDualCompare(t, framework.TestCase{
+		Name: "TodaySummary/InDataSource",
+		Request: &inoutV5.StatTodaySummaryReq{
+			Sid:          cfg.Sid,
+			Gid:          cfg.Gid,
+			InDataSource: 1,
+		},
+		NewResp: func() interface{} { return &inoutV5.StatTodaySummaryResp{} },
+	})
+}
+
 // ====== 补充测试：dateType 变体场景 ======
 
 // TestSummaryByDateWithDateType 测试按日期维度统计 - dateType=1(按月)
